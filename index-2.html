@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CAIVE">
+<title>CAIVE Finance</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root{--g:#C4973A;--n:#1B2340;--gr:#27ae60;--r:#e74c3c;--bg:#f5f4f1;--card:#fff;--t1:#111;--t2:#666;--t3:#999;--bd:rgba(0,0,0,.1);--bd2:rgba(0,0,0,.18);--ibg:#f0eeea;--rad:12px;--rads:8px}
+@media(prefers-color-scheme:dark){:root{--bg:#111;--card:#1c1c1e;--t1:#f0f0f0;--t2:#999;--t3:#555;--bd:rgba(255,255,255,.1);--bd2:rgba(255,255,255,.2);--ibg:#2a2a2c}}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;background:var(--bg);color:var(--t1);min-height:100vh}
+#app{max-width:430px;margin:0 auto;min-height:100vh}
+.hdr{background:var(--card);border-bottom:.5px solid var(--bd);position:sticky;top:0;z-index:100;padding:10px 16px 0}
+.hdr-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.logo{font-size:16px;font-weight:600;color:var(--n);letter-spacing:.08em}
+@media(prefers-color-scheme:dark){.logo{color:#7b9fff}}
+.hdr-m{font-size:11px;color:var(--g);font-weight:500}
+.tabs{display:flex}
+.tab{flex:1;border:none;background:none;padding:6px 2px 10px;font-size:11px;font-weight:500;color:var(--t2);border-bottom:2px solid transparent;cursor:pointer;position:relative;font-family:inherit}
+.tab.on{color:var(--t1);border-bottom-color:var(--g)}
+.tbadge{position:absolute;top:2px;right:50%;transform:translateX(10px);width:14px;height:14px;border-radius:7px;background:var(--r);color:#fff;font-size:9px;display:flex;align-items:center;justify-content:center}
+.sync{display:flex;align-items:center;gap:6px;padding:6px 16px;font-size:11px;color:var(--t2);border-bottom:.5px solid var(--bd);min-height:30px}
+.sdot{width:7px;height:7px;border-radius:4px;flex-shrink:0}
+.sdot.ok{background:var(--gr)}.sdot.err{background:var(--r)}.sdot.spin{background:var(--g);animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.pg{padding:16px;padding-bottom:40px}
+.card{background:var(--card);border:.5px solid var(--bd);border-radius:var(--rad);padding:14px 16px;margin-bottom:10px}
+.card-dk{background:var(--n);color:#fff}
+.card-w{background:#fffbf3;border-color:rgba(196,151,58,.3)}
+.card-ok{background:#f0faf4;border-color:rgba(39,174,96,.3)}
+@media(prefers-color-scheme:dark){.card-w{background:rgba(196,151,58,.08)}.card-ok{background:rgba(39,174,96,.08)}}
+.kg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.klbl{font-size:11px;font-weight:500;color:var(--t2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+@media(prefers-color-scheme:dark){.card-dk .klbl{color:#8899bb}}
+.kv{font-size:20px;font-weight:500;line-height:1.1}
+.ksub{font-size:11px;color:var(--t2);margin-top:4px}
+.phdr{margin-bottom:16px;display:flex;justify-content:space-between;align-items:flex-end}
+.psub{font-size:11px;font-weight:500;letter-spacing:.1em;color:var(--g);text-transform:uppercase;margin-bottom:2px}
+.ptit{font-size:20px;font-weight:500}
+.fld{margin-bottom:14px}
+.flbl{font-size:11px;font-weight:500;color:var(--t2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px;display:block}
+input,select{width:100%;padding:10px 12px;border:.5px solid var(--bd2);border-radius:var(--rads);font-size:14px;background:var(--ibg);color:var(--t1);font-family:inherit;outline:none;-webkit-appearance:none;appearance:none}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23999' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}
+.btnP{padding:12px 18px;border-radius:var(--rads);border:none;background:var(--n);color:#fff;font-size:14px;font-weight:500;cursor:pointer;font-family:inherit;width:100%}
+.btnS{padding:11px 18px;border-radius:var(--rads);border:.5px solid var(--bd2);background:var(--ibg);color:var(--t1);font-size:14px;font-weight:500;cursor:pointer;font-family:inherit}
+.btnBk{padding:6px 12px;font-size:13px;margin-bottom:16px;border-radius:var(--rads);border:.5px solid var(--bd2);background:var(--ibg);color:var(--t1);cursor:pointer;font-family:inherit;display:inline-block}
+.btn-row{display:flex;gap:10px;margin-top:8px}
+.bdg{font-size:10px;font-weight:500;padding:2px 7px;border-radius:4px;white-space:nowrap;letter-spacing:.04em;display:inline-block}
+.mp{display:flex;align-items:center;gap:4px}
+.mp button{padding:5px 10px;font-size:15px;border-radius:var(--rads);border:.5px solid var(--bd2);background:var(--ibg);color:var(--t1);cursor:pointer;font-family:inherit}
+.mp span{font-size:12px;font-weight:500;min-width:72px;text-align:center}
+.crow{display:flex;align-items:center;gap:12px}
+.chk{width:34px;height:34px;border-radius:17px;border:2px solid var(--bd2);background:transparent;cursor:pointer;font-size:14px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-weight:500;color:var(--t2)}
+.chk.on{background:var(--gr);border-color:var(--gr);color:#fff}
+.prog{height:5px;background:var(--bd);border-radius:3px;margin:10px 0}
+.pbar{height:100%;border-radius:3px;background:var(--gr);transition:width .3s}
+.sgrid{display:flex;flex-wrap:wrap;gap:6px}
+.scell{display:flex;flex-direction:column;align-items:center;gap:3px}
+.sbox{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500}
+.sbox.on{background:rgba(39,174,96,.15);border:1px solid rgba(39,174,96,.4);color:var(--gr)}
+.sbox.off{background:var(--ibg);border:1px solid var(--bd);color:var(--t3)}
+.seg{display:flex;background:var(--ibg);border-radius:var(--rads);padding:4px;gap:4px;margin-bottom:20px}
+.segb{flex:1;border:none;border-radius:var(--rads);padding:8px 4px;font-size:13px;font-weight:500;cursor:pointer;font-family:inherit;background:transparent;color:var(--t2);transition:all .15s}
+.segb.on{background:var(--card);color:var(--t1);box-shadow:0 0 0 .5px var(--bd2)}
+.empty{text-align:center;color:var(--t2);padding:32px;font-size:13px}
+.cw{height:140px;margin:8px 0}
+a{color:var(--g)}
+</style>
+</head>
+<body>
+<div id="app">
+  <div style="display:flex;align-items:center;justify-content:center;height:100vh">
+    <div style="text-align:center">
+      <div style="font-size:28px;font-weight:600;color:#1B2340;letter-spacing:.1em">CAIVE</div>
+      <div style="font-size:13px;color:#999;margin-top:4px">Caricamento…</div>
+    </div>
+  </div>
+</div>
+<script>
+const MESI=['Gen','Feb','Mar','Apr','Mag','Giu','Lug','Ago','Set','Ott','Nov','Dic']
+const CAT=['Affitto','Software','Marketing','Personale','Commercialista','Banca','Altro']
+
+const fmt=n=>new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(n||0)
+const ymNow=()=>{const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`}
+const ymPrev=ym=>{const[y,m]=ym.split('-').map(Number);return m===1?`${y-1}-12`:`${y}-${String(m-1).padStart(2,'0')}`}
+const ymNext=ym=>{const[y,m]=ym.split('-').map(Number);return m===12?`${y+1}-01`:`${y}-${String(m+1).padStart(2,'0')}`}
+const ymLabel=ym=>{const[y,m]=ym.split('-');return`${MESI[+m-1]} ${y}`}
+const ymCmp=(a,b)=>a<b?-1:a>b?1:0
+const uid=()=>Math.random().toString(36).slice(2,9)
+const empty=()=>({clienti:[],spese:[],debiti:[],pagamenti:{},daPagare:[]})
+const lastN=(ym,n)=>{const a=[];let m=ym;for(let i=0;i<n;i++){a.unshift(m);m=ymPrev(m)}return a}
+const esc=s=>String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')
+const bdg=(t,c)=>`<span class="bdg" style="background:${c}22;color:${c}">${String(t).toUpperCase()}</span>`
+
+let S={
+  data:empty(),tab:null,mese:ymNow(),
+  cfg:{apiKey:'',binId:''},
+  edit:null,pagView:null,subView:'scadenze',showStor:false,
+  saving:false,syncing:false,lastSync:null,syncErr:null,
+  setupStep:1
+}
+
+// ─── JSONBin ─────────────────────────────────────────────────────────────────
+const B='https://api.jsonbin.io/v3'
+async function binCreate(k,d){
+  const r=await fetch(`${B}/b`,{method:'POST',headers:{'Content-Type':'application/json','X-Master-Key':k,'X-Bin-Name':'caive-finance'},body:JSON.stringify(d)})
+  if(!r.ok){const t=await r.text();throw new Error('Errore creazione: '+r.status+' '+t)}
+  return(await r.json()).metadata.id
+}
+async function binRead(k,id){
+  const r=await fetch(`${B}/b/${id}/latest`,{headers:{'X-Master-Key':k}})
+  if(!r.ok)throw new Error('Sync fallito: '+r.status)
+  return(await r.json()).record
+}
+async function binWrite(k,id,d){
+  const r=await fetch(`${B}/b/${id}`,{method:'PUT',headers:{'Content-Type':'application/json','X-Master-Key':k},body:JSON.stringify(d)})
+  if(!r.ok)throw new Error('Salvataggio fallito: '+r.status)
+}
+
+// ─── LocalStorage ────────────────────────────────────────────────────────────
+const lsCfg=()=>{try{return JSON.parse(localStorage.getItem('cv_cfg')||'{}')}catch{return{}}}
+const svCfg=c=>localStorage.setItem('cv_cfg',JSON.stringify(c))
+const lsData=()=>{try{return JSON.parse(localStorage.getItem('cv_data')||'null')}catch{return null}}
+const svData=d=>localStorage.setItem('cv_data',JSON.stringify(d))
+
+// ─── Sync ─────────────────────────────────────────────────────────────────────
+let saveT=null
+function saveData(nd){
+  S.data=nd;svData(nd);render()
+  if(saveT)clearTimeout(saveT)
+  saveT=setTimeout(pushData,1500)
+}
+async function pushData(){
+  if(!S.cfg.apiKey||!S.cfg.binId)return
+  S.saving=true;renderSync()
+  try{await binWrite(S.cfg.apiKey,S.cfg.binId,S.data);S.lastSync=new Date();S.syncErr=null}
+  catch(e){S.syncErr='Errore salvataggio'}
+  S.saving=false;renderSync()
+}
+async function pullData(){
+  if(!S.cfg.apiKey||!S.cfg.binId)return
+  S.syncing=true;renderSync()
+  try{const d=await binRead(S.cfg.apiKey,S.cfg.binId);S.data=d;svData(d);S.lastSync=new Date();S.syncErr=null}
+  catch(e){S.syncErr='Errore sync'}
+  S.syncing=false;render()
+}
+function renderSync(){
+  const el=document.getElementById('sv');if(!el)return
+  if(S.syncing||S.saving){
+    el.innerHTML=`<span class="sdot spin"></span><span>Sincronizzazione…</span>`
+  }else if(S.syncErr){
+    el.innerHTML=`<span class="sdot err"></span><span style="color:var(--r)">${S.syncErr}</span>&nbsp;<button onclick="pullData()" style="font-size:11px;border:none;background:none;color:var(--g);cursor:pointer;font-family:inherit">Riprova</button>`
+  }else if(S.lastSync){
+    const t=S.lastSync.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})
+    el.innerHTML=`<span class="sdot ok"></span><span>Sync ${t}</span>&nbsp;<button onclick="pullData()" style="font-size:11px;border:none;background:none;color:var(--g);cursor:pointer;font-family:inherit">↻</button>`
+  }else{
+    el.innerHTML=`<span class="sdot err"></span><span>Non sincronizzato</span>`
+  }
+}
+
+// ─── Chart ────────────────────────────────────────────────────────────────────
+let chartI=null
+function renderChart(){
+  const canvas=document.getElementById('main-chart');if(!canvas)return
+  const chartData=S._chartData||[]
+  const dark=window.matchMedia('(prefers-color-scheme:dark)').matches
+  if(chartI){chartI.destroy();chartI=null}
+  chartI=new Chart(canvas,{
+    type:'bar',
+    data:{labels:chartData.map(d=>d.name),datasets:[{label:'Entrate',data:chartData.map(d=>d.inc),backgroundColor:'#1B2340',borderRadius:3,borderSkipped:false},{label:'Spese',data:chartData.map(d=>d.sp),backgroundColor:'#C4973A',borderRadius:3,borderSkipped:false}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>`${ctx.dataset.label}: ${fmt(ctx.raw)}`}}},scales:{x:{grid:{display:false},ticks:{color:dark?'#999':'#666',font:{size:10}}},y:{display:false}},barPercentage:.7,categoryPercentage:.6}
+  })
+}
+
+// ─── RENDER ──────────────────────────────────────────────────────────────────
+function render(){
+  const app=document.getElementById('app')
+  if(!S.tab){app.innerHTML=renderSetup();return}
+  const attivi=S.data.clienti.filter(c=>c.attivo!==false)
+  const ymC=ymNow()
+  const rb=[ymPrev(ymPrev(ymC)),ymPrev(ymC),ymC].reduce((t,m)=>t+attivi.filter(c=>!(S.data.pagamenti[m]||{})[c.id]?.pagato).length,0)
+  const oggi=new Date().toISOString().slice(0,10)
+  const scaduteBadge=(S.data.daPagare||[]).filter(p=>!p.pagato&&p.scadenza&&p.scadenza<=oggi).length
+  const tabs=[['dash','Dash'],['clienti','Clienti'],['spese','Spese'],['debiti','Debiti'],['pagare','Da pagare'],['altro','Altro']]
+  let content=''
+  if(S.tab==='dash')content=renderDash()
+  else if(S.tab==='clienti')content=S.edit!==null?renderClienteForm():renderClienti()
+  else if(S.tab==='spese')content=S.edit!==null?renderSpesaForm():renderSpese()
+  else if(S.tab==='debiti'){if(S.edit!==null)content=renderDebitoForm();else if(S.pagView)content=renderPagView();else content=renderDebiti()}
+  else if(S.tab==='pagare')content=S.edit!==null?renderDPForm():renderDP()
+  else if(S.tab==='altro')content=renderAltro()
+  app.innerHTML=`
+    <div class="hdr">
+      <div class="hdr-top"><span class="logo">CAIVE</span><span class="hdr-m">${ymLabel(S.mese)}</span></div>
+      <div class="tabs">${tabs.map(([id,l])=>`<button class="tab${S.tab===id?' on':''}" data-tab="${id}">${l}${id==='altro'&&rb>0?`<span class="tbadge">${rb>9?'9+':rb}</span>`:''} ${id==='pagare'&&scaduteBadge>0?`<span class="tbadge">${scaduteBadge>9?'9+':scaduteBadge}</span>`:''}</button>`).join('')}</div>
+    </div>
+    <div class="sync" id="sv"></div>
+    <div class="pg">${content}</div>`
+  renderSync()
+  if(S.tab==='dash')requestAnimationFrame(renderChart)
+}
+
+// ─── Setup ────────────────────────────────────────────────────────────────────
+function renderSetup(){
+  const s=S.setupStep
+  return`<div style="padding:32px 20px">
+    <div style="margin-bottom:32px"><div style="font-size:28px;font-weight:600;color:#1B2340;letter-spacing:.1em">CAIVE</div><div style="font-size:14px;color:var(--t2);margin-top:4px">Gestione economica</div></div>
+    ${s===1?`
+      <div style="font-size:16px;font-weight:500;margin-bottom:10px">Configura la sincronizzazione</div>
+      <div style="font-size:13px;color:var(--t2);margin-bottom:24px;line-height:1.7">Per condividere i dati con il tuo socio:<br>
+      1. Vai su <a href="https://jsonbin.io" target="_blank">jsonbin.io</a> → crea account gratuito<br>
+      2. Vai su <strong>API Keys</strong> → copia la <strong>Master Key</strong><br>
+      3. Incolla qui sotto — entrambi userete la stessa chiave</div>
+      <div class="fld"><label class="flbl">Master Key JSONBin</label><input id="setup-key" type="password" placeholder="$2b$10$…" style="font-family:monospace;font-size:12px"></div>
+      <button class="btnP" onclick="setupNext()">Continua →</button>
+      <div style="text-align:center;margin-top:16px"><button onclick="setupOffline()" style="border:none;background:none;color:var(--t2);font-size:13px;cursor:pointer;font-family:inherit">Usa solo offline (questo dispositivo)</button></div>
+    `:s===2?`
+      <div style="font-size:16px;font-weight:500;margin-bottom:20px">Nuovo archivio o già esistente?</div>
+      <button class="btnP" style="margin-bottom:14px" onclick="setupCreate()">Crea nuovo archivio</button>
+      <div style="text-align:center;font-size:12px;color:var(--t2);margin-bottom:14px">— oppure, se il tuo socio ha già creato l'archivio —</div>
+      <div class="fld"><label class="flbl">Codice archivio (Bin ID)</label><input id="setup-binid" placeholder="Incolla il codice ricevuto dal tuo socio" style="font-family:monospace;font-size:12px"></div>
+      <button class="btnP" onclick="setupJoin()">Connetti →</button>
+      <div style="text-align:center;margin-top:16px"><button onclick="S.setupStep=1;render()" style="border:none;background:none;color:var(--t2);font-size:13px;cursor:pointer;font-family:inherit">← Indietro</button></div>
+    `:`<div style="text-align:center;padding:32px"><div style="font-size:16px;font-weight:500;margin-bottom:8px">${s===3?'Creazione in corso…':'Connessione in corso…'}</div><div style="font-size:13px;color:var(--t2)">Attendere…</div></div>`}
+  </div>`
+}
+
+async function setupNext(){
+  const k=document.getElementById('setup-key')?.value?.trim()
+  if(!k){alert('Inserisci la Master Key');return}
+  S.cfg.apiKey=k;S.setupStep=2;render()
+}
+async function setupCreate(){
+  S.setupStep=3;render()
+  try{
+    const id=await binCreate(S.cfg.apiKey,empty())
+    S.cfg.binId=id;svCfg(S.cfg);S.data=empty();S.lastSync=new Date();S.tab='dash'
+    alert(`Archivio creato!\n\nCodice da condividere con il tuo socio:\n\n${id}\n\nSalvalo — ti servirà per connettere il secondo dispositivo.`)
+    render()
+  }catch(e){S.setupStep=2;alert('Errore: '+e.message);render()}
+}
+async function setupJoin(){
+  const id=document.getElementById('setup-binid')?.value?.trim()
+  if(!id){alert('Inserisci il codice archivio');return}
+  S.cfg.binId=id;S.setupStep=4;render()
+  try{
+    const d=await binRead(S.cfg.apiKey,S.cfg.binId)
+    S.data=d;svData(d);svCfg(S.cfg);S.lastSync=new Date();S.tab='dash';render()
+  }catch(e){S.setupStep=2;alert('Connessione fallita: '+e.message);render()}
+}
+function setupOffline(){
+  S.cfg={apiKey:'',binId:''};S.data=lsData()||empty();S.tab='dash';render()
+}
+
+// ─── Dashboard ────────────────────────────────────────────────────────────────
+function renderDash(){
+  const att=S.data.clienti.filter(c=>c.attivo!==false)
+  const mensili=att.filter(c=>c.tipo==='mensile')
+  const annuali=att.filter(c=>c.tipo!=='mensile')
+
+  // Portafoglio annuo = somma contratti attivi (valore reale del business)
+  const arr=annuali.reduce((s,c)=>s+c.importo,0)
+  // Ricorrente mensile = solo mensili
+  const ricMens=mensili.reduce((s,c)=>s+c.importo,0)
+  // Spese mensili
+  const sp=S.data.spese.filter(x=>x.mese===S.mese).reduce((s,e)=>s+e.importo,0)
+  // Margine mensile (solo su ricorrente vs spese)
+  const margine=ricMens-sp
+  // Debiti
+  const deb=S.data.debiti.reduce((s,d)=>s+d.importo_residuo,0)
+
+  // Mensili non ancora pagati questo mese
+  const pm=S.data.pagamenti[S.mese]||{}
+  const mensiliNP=mensili.filter(c=>!pm[c.id]?.pagato)
+
+  // Annuali pagati nell'anno corrente (tracciati tramite pagamenti)
+  const anno=S.mese.split('-')[0]
+  const mesiAnno=Array.from({length:12},(_,i)=>`${anno}-${String(i+1).padStart(2,'0')}`)
+  const annualiPagati=new Set()
+  mesiAnno.forEach(m=>{const p=S.data.pagamenti[m]||{};Object.entries(p).forEach(([id,v])=>{if(v?.pagato)annualiPagati.add(id)})})
+  const annualiNonPagati=annuali.filter(c=>!annualiPagati.has(c.id))
+  const incassatoAnnuali=annuali.filter(c=>annualiPagati.has(c.id)).reduce((s,c)=>s+c.importo,0)
+
+  // Incassato mensili questo mese
+  const incassatoMens=mensili.reduce((s,c)=>s+(pm[c.id]?.pagato?(pm[c.id].importo||c.importo):0),0)
+
+  // Bar chart data - entrate annuali incassate per mese (ultimi 6)
+  const chartData=[]
+  let m=S.mese
+  for(let i=5;i>=0;i--){
+    const p=S.data.pagamenti[m]||{}
+    const inc=att.reduce((s,c)=>s+(p[c.id]?.pagato?(p[c.id].importo||c.importo):0),0)
+    const spm=S.data.spese.filter(x=>x.mese===m).reduce((s,e)=>s+e.importo,0)
+    chartData.unshift({name:MESI[+m.split('-')[1]-1],inc,sp:spm})
+    m=ymPrev(m)
+  }
+  S._chartData=chartData
+
+  return`
+    <div class="phdr"><div><div class="psub">CAIVE Finance</div><div class="ptit">Dashboard</div></div></div>
+
+    <div class="card card-dk" style="margin-bottom:14px">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div>
+          <div class="klbl">Portafoglio annuo</div>
+          <div style="font-size:32px;font-weight:600;margin-top:2px">${fmt(arr)}</div>
+          <div style="font-size:12px;color:#8899bb;margin-top:4px">${att.length} clienti attivi · ${annualiPagati.size} pagati ${anno}</div>
+        </div>
+        <div style="text-align:right">
+          <div class="klbl">Incassato ${anno}</div>
+          <div style="font-size:20px;font-weight:500;color:${incassatoAnnuali>0?'#7be8a8':'#8899bb'}">${fmt(incassatoAnnuali+incassatoMens)}</div>
+          <div style="font-size:11px;color:#8899bb;margin-top:2px">${Math.round((incassatoAnnuali+incassatoMens)/Math.max(arr+ricMens*12,1)*100)}% del portafoglio</div>
+        </div>
+      </div>
+      <div style="height:4px;background:rgba(255,255,255,.15);border-radius:2px;margin-top:14px">
+        <div style="height:100%;border-radius:2px;background:#7be8a8;width:${Math.min(Math.round((incassatoAnnuali+incassatoMens)/Math.max(arr+ricMens*12,1)*100),100)}%;transition:width .3s"></div>
+      </div>
+    </div>
+
+    <div class="kg" style="margin-bottom:14px">
+      ${kpi('Ricorrente mensile',fmt(ricMens),`${mensili.length} clienti mensili`,'var(--gr)')}
+      ${kpi('Spese mensili',fmt(sp),'costi fissi+variabili','var(--r)')}
+      ${kpi('Margine mensile',fmt(margine),'ricorrente − spese',margine>=0?'var(--n)':'var(--r)')}
+      ${kpi('Debiti',fmt(deb),'totale residuo','var(--g)')}
+    </div>
+
+    ${mensiliNP.length>0?`<div class="card card-w" style="margin-bottom:14px">
+      <div style="font-size:12px;font-weight:500;color:var(--g);margin-bottom:10px;display:flex;justify-content:space-between"><span>Mensili da incassare — ${ymLabel(S.mese)}</span><span>${mensiliNP.length}</span></div>
+      ${mensiliNP.map((c,i)=>`<div style="display:flex;justify-content:space-between;align-items:center;${i<mensiliNP.length-1?'padding-bottom:8px;margin-bottom:8px;border-bottom:.5px solid var(--bd)':''}"><div style="font-size:13px;font-weight:500">${esc(c.nome)}</div><div style="font-size:14px;font-weight:500;color:var(--g)">${fmt(c.importo)}</div></div>`).join('')}
+    </div>`:''}
+
+    ${annualiNonPagati.length>0?`<div class="card" style="margin-bottom:14px;border-color:rgba(27,35,64,.2)">
+      <div style="font-size:12px;font-weight:500;color:var(--t2);margin-bottom:10px;display:flex;justify-content:space-between"><span>Annuali da incassare — ${anno}</span><span style="color:var(--n)">${annualiNonPagati.length}</span></div>
+      ${annualiNonPagati.slice(0,4).map((c,i)=>`<div style="display:flex;justify-content:space-between;align-items:center;${i<Math.min(annualiNonPagati.length-1,3)?'padding-bottom:8px;margin-bottom:8px;border-bottom:.5px solid var(--bd)':''}"><div style="font-size:13px;font-weight:500;color:var(--t1)">${esc(c.nome)}</div><div style="font-size:13px;font-weight:500;color:var(--n)">${fmt(c.importo)}</div></div>`).join('')}
+      ${annualiNonPagati.length>4?`<div style="font-size:11px;color:var(--t2);text-align:center;margin-top:6px">+${annualiNonPagati.length-4} altri</div>`:''}
+    </div>`:''}
+
+    ${annualiNonPagati.length===0&&mensiliNP.length===0&&att.length>0?`<div class="card card-ok" style="margin-bottom:14px"><div style="font-size:13px;font-weight:500;color:var(--gr)">Tutto incassato per ${anno}</div></div>`:''}
+
+    <div class="card">
+      <div style="font-size:12px;font-weight:500;color:var(--t2);margin-bottom:4px">Incassi ultimi 6 mesi</div>
+      <div class="cw"><canvas id="main-chart"></canvas></div>
+      <div style="display:flex;gap:16px;justify-content:center;margin-top:8px">
+        <div style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--t2)"><span style="width:10px;height:10px;border-radius:2px;background:#1B2340;display:inline-block"></span>Entrate</div>
+        <div style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--t2)"><span style="width:10px;height:10px;border-radius:2px;background:#C4973A;display:inline-block"></span>Spese</div>
+      </div>
+    </div>`
+}
+function kpi(l,v,s,c){return`<div class="card" style="margin:0"><div class="klbl">${l}</div><div class="kv" style="color:${c}">${v}</div>${s?`<div class="ksub">${s}</div>`:''}</div>`}
+function mp(){return`<div class="mp"><button data-action="prev-m">‹</button><span>${ymLabel(S.mese)}</span><button data-action="next-m">›</button></div>`}
+
+// ─── Clienti ─────────────────────────────────────────────────────────────────
+function renderClienti(){
+  const pm=S.data.pagamenti[S.mese]||{}
+  const att=S.data.clienti.filter(c=>c.attivo!==false)
+  const mensili=att.filter(c=>c.tipo==='mensile')
+  const annuali=att.filter(c=>c.tipo!=='mensile')
+
+  // Per annuali: pagati = almeno un pagamento in qualsiasi mese dell'anno corrente
+  const anno=S.mese.split('-')[0]
+  const mesiAnno=Array.from({length:12},(_,i)=>`${anno}-${String(i+1).padStart(2,'0')}`)
+  const annualiPagatiSet=new Set()
+  mesiAnno.forEach(m=>{const p=S.data.pagamenti[m]||{};Object.entries(p).forEach(([id,v])=>{if(v?.pagato)annualiPagatiSet.add(id)})})
+
+  const totAnnuale=annuali.reduce((s,c)=>s+c.importo,0)
+  const incAnnuale=annuali.filter(c=>annualiPagatiSet.has(c.id)).reduce((s,c)=>s+c.importo,0)
+  const totMensile=mensili.reduce((s,c)=>s+c.importo,0)
+  const incMensile=mensili.reduce((s,c)=>s+(pm[c.id]?.pagato?(pm[c.id].importo||c.importo):0),0)
+
+  const rowCliente=(c,pagato,onAction,importoLabel)=>`
+    <div class="card crow">
+      <button class="chk${pagato?' on':''}" data-action="${onAction}" data-id="${c.id}">${pagato?'✓':''}</button>
+      <div style="flex:1;cursor:pointer;min-width:0" data-action="ed-cliente" data-id="${c.id}">
+        <div style="font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;${pagato?'opacity:.6':''}">${esc(c.nome)}</div>
+        <div style="margin-top:3px;display:flex;gap:5px;align-items:center;flex-wrap:wrap">${bdg(c.tipo,'#C4973A')}${c.note?`<span style="font-size:11px;color:var(--t2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100px">${esc(c.note.split('—')[0])}</span>`:''}</div>
+      </div>
+      <div style="font-size:15px;font-weight:500;color:${pagato?'var(--gr)':'var(--t1)'};flex-shrink:0">${fmt(importoLabel)}</div>
+    </div>`
+
+  return`
+    <div class="phdr"><div><div class="psub">Gestione</div><div class="ptit">Clienti</div></div></div>
+
+    <div class="card" style="display:flex;justify-content:space-around;text-align:center;padding:12px 16px;margin-bottom:14px">
+      ${[[att.length,'Totali','var(--n)'],[annualiPagatiSet.size+mensili.filter(c=>pm[c.id]?.pagato).length,'Pagati','var(--gr)'],[annuali.filter(c=>!annualiPagatiSet.has(c.id)).length+mensili.filter(c=>!pm[c.id]?.pagato).length,'Da incassare','var(--r)']].map(([v,l,c])=>`<div><div style="font-size:22px;font-weight:500;color:${c}">${v}</div><div style="font-size:11px;color:var(--t2);margin-top:1px">${l}</div></div>`).join('')}
+    </div>
+
+    ${annuali.length>0?`
+    <div style="font-size:11px;font-weight:500;color:var(--t2);letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center">
+      <span>Annuali / variabili — ${anno}</span>
+      <span style="color:var(--gr)">${fmt(incAnnuale)} / ${fmt(totAnnuale)}</span>
+    </div>
+    ${annuali.map(c=>rowCliente(c,annualiPagatiSet.has(c.id),'tog-paid-anno',c.importo)).join('')}
+    `:''}
+
+    ${mensili.length>0?`
+    <div style="font-size:11px;font-weight:500;color:var(--t2);letter-spacing:.06em;text-transform:uppercase;margin:16px 0 8px;display:flex;justify-content:space-between;align-items:center">
+      <span>Mensili — ${ymLabel(S.mese)}</span>
+      <div class="mp" style="transform:scale(.85);transform-origin:right"><button data-action="prev-m">‹</button><span>${ymLabel(S.mese)}</span><button data-action="next-m">›</button></div>
+    </div>
+    <div class="card" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding:10px 16px">
+      <div style="font-size:12px;color:var(--t2)">Incassato questo mese</div>
+      <div style="font-size:15px;font-weight:500;color:var(--gr)">${fmt(incMensile)}<span style="font-size:11px;color:var(--t2);font-weight:400"> / ${fmt(totMensile)}</span></div>
+    </div>
+    ${mensili.map(c=>rowCliente(c,pm[c.id]?.pagato,'tog-paid',c.importo)).join('')}
+    `:''}
+
+    <div style="margin-top:16px">
+      <button class="btnP" data-action="new-cliente">+ Nuovo cliente</button>
+    </div>`
+}
+function renderClienteForm(){
+  const item=S.edit==='new'?null:S.edit
+  const stor=item?lastN(ymNow(),12).map(ym=>{const p=(S.data.pagamenti[ym]||{})[item.id];return{ym,ok:p?.pagato||false,imp:p?.importo||item.importo,dt:p?.data}}):[]
+  const nP=stor.filter(s=>s.ok).length
+  const totS=stor.filter(s=>s.ok).reduce((s,x)=>s+x.imp,0)
+  return`
+    <button class="btnBk" data-action="back">← Indietro</button>
+    <div class="phdr"><div><div class="psub">Clienti</div><div class="ptit">${item?'Modifica cliente':'Nuovo cliente'}</div></div></div>
+    <div class="fld"><label class="flbl">Nome cliente</label><input id="f-nome" value="${esc(item?.nome||'')}" placeholder="Es. Ristorante La Vite"></div>
+    <div class="fld"><label class="flbl">Tipo canone</label><select id="f-tipo"><option value="mensile"${(item?.tipo||'mensile')==='mensile'?' selected':''}>Mensile</option><option value="annuale"${item?.tipo==='annuale'?' selected':''}>Annuale</option><option value="variabile"${item?.tipo==='variabile'?' selected':''}>Variabile / personalizzato</option></select></div>
+    <div class="fld"><label class="flbl">Importo canone (€)</label><input id="f-imp" type="number" value="${item?.importo||''}" placeholder="0"></div>
+    <div class="fld"><label class="flbl">Note</label><input id="f-note" value="${esc(item?.note||'')}" placeholder="Opzionale"></div>
+    <div class="btn-row" style="margin-bottom:24px">
+      ${item?`<button class="btnS" style="flex:1;color:var(--r);border-color:rgba(231,76,60,.3)" data-action="del-cliente" data-id="${item.id}">Elimina</button>`:''}
+      <button class="btnP" style="flex:2" data-action="save-cliente" data-id="${item?.id||''}">Salva</button>
+    </div>
+    ${item?`
+      <button class="btnS" style="width:100%;display:flex;justify-content:space-between;margin-bottom:10px" data-action="tog-stor">
+        <span>Storico pagamenti — 12 mesi</span>
+        <span style="color:${nP>=10?'var(--gr)':nP>=7?'var(--g)':'var(--r)'};font-weight:500">${nP}/12</span>
+      </button>
+      ${S.showStor?`<div class="card">
+        <div style="display:flex;justify-content:space-between;margin-bottom:16px">
+          <div><div class="klbl">Mesi pagati</div><div style="font-size:18px;font-weight:500;color:var(--n)">${nP}/12</div></div>
+          <div><div class="klbl">Totale incassato</div><div style="font-size:18px;font-weight:500;color:var(--gr)">${fmt(totS)}</div></div>
+          <div><div class="klbl">Affidabilità</div><div style="font-size:18px;font-weight:500;color:${nP>=10?'var(--gr)':nP>=7?'var(--g)':'var(--r)'}">${Math.round(nP/12*100)}%</div></div>
+        </div>
+        <div class="sgrid">${stor.map(({ym,ok,imp,dt})=>`<div class="scell"><div class="sbox ${ok?'on':'off'}" title="${ok&&dt?`Pagato ${new Date(dt).toLocaleDateString('it-IT')}: ${fmt(imp)}`:'Non pagato'}">${ok?'✓':'–'}</div><span style="font-size:9px;color:var(--t2)">${MESI[+ym.split('-')[1]-1]}</span></div>`).join('')}
+        </div>
+      </div>`:''}`:''}
+  `
+}
+
+// ─── Spese ────────────────────────────────────────────────────────────────────
+function renderSpese(){
+  const sp=S.data.spese.filter(s=>s.mese===S.mese)
+  const tot=sp.reduce((s,e)=>s+e.importo,0)
+  const bC={};sp.forEach(s=>{if(!bC[s.cat])bC[s.cat]=[];bC[s.cat].push(s)})
+  return`
+    <div class="phdr"><div><div class="psub">Gestione</div><div class="ptit">Spese</div></div>${mp()}</div>
+    <div class="card card-dk" style="margin-bottom:14px">
+      <div class="klbl">Totale ${ymLabel(S.mese)}</div>
+      <div style="font-size:28px;font-weight:500;margin-top:4px">${fmt(tot)}</div>
+      <div style="font-size:12px;color:#8899bb;margin-top:2px">${sp.length} ${sp.length===1?'voce':'voci'}</div>
+    </div>
+    ${sp.length===0?`<div class="empty">Nessuna spesa per ${ymLabel(S.mese)}</div>`:''}
+    ${Object.entries(bC).map(([cat,items])=>`
+      <div style="margin-bottom:16px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><span style="font-size:11px;font-weight:500;color:var(--t2);letter-spacing:.06em">${cat.toUpperCase()}</span><span style="font-size:11px;color:var(--t2)">${fmt(items.reduce((s,i)=>s+i.importo,0))}</span></div>
+        ${items.map(s=>`<div class="card" style="display:flex;justify-content:space-between;align-items:center;margin:0 0 8px;cursor:pointer;padding:11px 14px" data-action="ed-spesa" data-id="${s.id}">
+          <div style="min-width:0;flex:1"><div style="font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(s.nome)}</div><div style="display:flex;gap:5px;margin-top:2px;flex-wrap:wrap">${s.ricorrente?bdg('Ricorrente','#3498db'):''}${s.note?`<span style="font-size:11px;color:var(--t2)">${esc(s.note)}</span>`:''}</div></div>
+          <div style="font-size:14px;font-weight:500;color:var(--r);flex-shrink:0;margin-left:12px">${fmt(s.importo)}</div>
+        </div>`).join('')}
+      </div>`).join('')}
+    <button class="btnP" style="margin-top:8px" data-action="new-spesa">+ Nuova spesa</button>`
+}
+function renderSpesaForm(){
+  const item=S.edit==='new'?null:S.edit
+  return`
+    <button class="btnBk" data-action="back">← Indietro</button>
+    <div class="phdr"><div><div class="psub">Spese</div><div class="ptit">${item?'Modifica spesa':'Nuova spesa'}</div></div></div>
+    <div class="fld"><label class="flbl">Descrizione</label><input id="f-nome" value="${esc(item?.nome||'')}" placeholder="Es. Hosting server"></div>
+    <div class="fld"><label class="flbl">Categoria</label><select id="f-cat">${CAT.map(c=>`<option value="${c}"${(item?.cat||'Altro')===c?' selected':''}>${c}</option>`).join('')}</select></div>
+    <div class="fld"><label class="flbl">Importo (€)</label><input id="f-imp" type="number" value="${item?.importo||''}" placeholder="0"></div>
+    <div class="fld"><label class="flbl">Note</label><input id="f-note" value="${esc(item?.note||'')}" placeholder="Opzionale"></div>
+    <label style="display:flex;align-items:center;gap:8px;margin-bottom:16px;cursor:pointer"><input type="checkbox" id="f-ric" ${item?.ricorrente?'checked':''} style="width:16px;height:16px;accent-color:#1B2340"><span style="font-size:14px">Spesa ricorrente mensile</span></label>
+    <div class="btn-row">
+      ${item?`<button class="btnS" style="flex:1;color:var(--r);border-color:rgba(231,76,60,.3)" data-action="del-spesa" data-id="${item.id}">Elimina</button>`:''}
+      <button class="btnP" style="flex:2" data-action="save-spesa" data-id="${item?.id||''}">Salva</button>
+    </div>`
+}
+
+// ─── Debiti ───────────────────────────────────────────────────────────────────
+function renderDebiti(){
+  const tot=S.data.debiti.reduce((s,d)=>s+d.importo_residuo,0)
+  const att=S.data.debiti.filter(d=>d.importo_residuo>0)
+  const sal=S.data.debiti.filter(d=>d.importo_residuo<=0)
+  return`
+    <div class="phdr"><div><div class="psub">Gestione</div><div class="ptit">Debiti</div></div><button class="btnS" style="padding:7px 14px;font-size:13px" data-action="new-debito">+ Nuovo</button></div>
+    ${tot>0?`<div class="card card-w" style="margin-bottom:14px"><div class="klbl">Totale residuo</div><div style="font-size:26px;font-weight:500;color:var(--g)">${fmt(tot)}</div><div style="font-size:12px;color:var(--t2);margin-top:2px">${att.length} ${att.length===1?'debito attivo':'debiti attivi'}</div></div>`:''}
+    ${S.data.debiti.length===0?`<div class="empty">Nessun debito registrato</div>`:''}
+    ${att.map(d=>{const p=d.importo_totale>0?(1-d.importo_residuo/d.importo_totale)*100:0;return`
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">
+          <div style="cursor:pointer;flex:1;min-width:0" data-action="ed-debito" data-id="${d.id}"><div style="font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(d.nome)}</div>${d.note?`<div style="font-size:12px;color:var(--t2);margin-top:2px">${esc(d.note)}</div>`:''}</div>
+          <div style="text-align:right;flex-shrink:0;margin-left:12px"><div style="font-size:16px;font-weight:500;color:var(--g)">${fmt(d.importo_residuo)}</div><div style="font-size:11px;color:var(--t2)">su ${fmt(d.importo_totale)}</div>${localStorage.getItem('cv_pdf_d_'+d.id)?`<button onclick="openPdf('cv_pdf_d_${d.id}')" style="font-size:10px;font-weight:500;padding:2px 7px;border-radius:4px;background:rgba(52,152,219,.12);color:#3498db;border:none;cursor:pointer;font-family:inherit;margin-top:4px;white-space:nowrap">📄 Fattura</button>`:''}</div>
+        </div>
+        <div class="prog"><div class="pbar" style="width:${Math.min(p,100)}%"></div></div>
+        <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:11px;color:var(--t2)">${Math.round(p)}% saldato</span><button class="btnS" style="padding:6px 12px;font-size:12px" data-action="pag-debito" data-id="${d.id}">Registra pagamento</button></div>
+      </div>`}).join('')}
+    ${sal.length>0?`<div style="margin-top:16px"><div style="font-size:11px;font-weight:500;color:var(--t2);letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px">Saldati</div>${sal.map(d=>`<div class="card" style="opacity:.5;cursor:pointer" data-action="ed-debito" data-id="${d.id}"><div style="display:flex;justify-content:space-between;align-items:center"><div style="font-size:13px;font-weight:500">${esc(d.nome)}</div>${bdg('Saldato','#27ae60')}</div><div style="font-size:12px;color:var(--t2);margin-top:2px">${fmt(d.importo_totale)}</div></div>`).join('')}</div>`:''}`
+}
+function renderDebitoForm(){
+  const item=S.edit==='new'?null:S.edit
+  return`
+    <button class="btnBk" data-action="back">← Indietro</button>
+    <div class="phdr"><div><div class="psub">Debiti</div><div class="ptit">${item?'Modifica debito':'Nuovo debito'}</div></div></div>
+    <div class="fld"><label class="flbl">Descrizione</label><input id="f-nome" value="${esc(item?.nome||'')}" placeholder="Es. Finanziamento agenzia"></div>
+    <div class="fld"><label class="flbl">Importo totale (€)</label><input id="f-imp" type="number" value="${item?.importo_totale||''}" placeholder="0"></div>
+    <div class="fld"><label class="flbl">Residuo da pagare (€)</label><input id="f-res" type="number" value="${item?.importo_residuo||''}" placeholder="Lascia vuoto = uguale al totale"></div>
+    <div class="fld">
+      <label class="flbl">Allega fattura (PDF)</label>
+      <div style="border:.5px solid var(--bd2);border-radius:var(--rads);padding:12px;background:var(--ibg)">
+        ${item&&localStorage.getItem('cv_pdf_d_'+item.id)?`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><div style="display:flex;align-items:center;gap:8px"><span style="font-size:18px">📄</span><span style="font-size:13px;font-weight:500;color:var(--gr)">Fattura allegata</span></div><button onclick="removePdf('cv_pdf_d_${item?.id||''}')" style="border:none;background:none;color:var(--r);font-size:12px;cursor:pointer;font-family:inherit">Rimuovi</button></div>`:''}
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+          <input type="file" id="f-pdf-d" accept=".pdf,application/pdf" style="display:none" onchange="previewPdf(this)">
+          <span style="padding:8px 14px;border-radius:var(--rads);border:.5px solid var(--bd2);background:var(--card);font-size:13px;color:var(--t1);cursor:pointer">${item&&localStorage.getItem('cv_pdf_d_'+item.id)?'Sostituisci PDF':'Scegli PDF'}</span>
+          <span id="pdf-name" style="font-size:12px;color:var(--t2)"></span>
+        </label>
+      </div>
+    </div>
+    <div class="fld"><label class="flbl">Note</label><input id="f-note" value="${esc(item?.note||'')}" placeholder="Opzionale"></div>
+    <div class="btn-row">
+      ${item?`<button class="btnS" style="flex:1;color:var(--r);border-color:rgba(231,76,60,.3)" data-action="del-debito" data-id="${item.id}">Elimina</button>`:''}
+      <button class="btnP" style="flex:2" data-action="save-debito" data-id="${item?.id||''}">Salva</button>
+    </div>`
+}
+function renderPagView(){
+  const d=S.pagView
+  return`
+    <button class="btnBk" data-action="back-pag">← Indietro</button>
+    <div class="phdr"><div><div class="psub">Debiti</div><div class="ptit">Registra pagamento</div></div></div>
+    <div class="card card-w" style="margin-bottom:20px">
+      <div style="font-size:14px;font-weight:500;margin-bottom:10px">${esc(d.nome)}</div>
+      <div style="display:flex;justify-content:space-between">
+        <div><div class="klbl">Residuo attuale</div><div style="font-size:22px;font-weight:500;color:var(--g)">${fmt(d.importo_residuo)}</div></div>
+        <div><div class="klbl">Totale originale</div><div style="font-size:18px;font-weight:500;color:var(--t2)">${fmt(d.importo_totale)}</div></div>
+      </div>
+    </div>
+    <div class="fld"><label class="flbl">Importo pagato ora (€)</label><input id="f-pag" type="number" placeholder="0" oninput="prvPag(this.value,${d.importo_residuo})"></div>
+    <div id="pag-preview"></div>
+    <button class="btnP" data-action="conf-pag" data-id="${d.id}">Conferma pagamento</button>`
+}
+function prvPag(v,res){
+  const el=document.getElementById('pag-preview');if(!el)return
+  const imp=Number(v)
+  if(imp>0){const nr=Math.max(0,res-imp);el.innerHTML=`<div class="card" style="background:var(--ibg);margin-bottom:16px"><div style="font-size:12px;color:var(--t2);margin-bottom:4px">Nuovo residuo</div><div style="font-size:22px;font-weight:500;color:${nr===0?'var(--gr)':'var(--n)'}">${fmt(nr)}</div>${nr===0?`<div style="font-size:12px;color:var(--gr);margin-top:4px">Debito completamente saldato!</div>`:''}</div>`}
+  else el.innerHTML=''
+}
+
+// ─── Altro ────────────────────────────────────────────────────────────────────
+function renderAltro(){
+  return`
+    <div class="phdr"><div><div class="psub">CAIVE</div><div class="ptit">${S.subView==='scadenze'?'Scadenze':'Esporta dati'}</div></div></div>
+    <div class="seg"><button class="segb${S.subView==='scadenze'?' on':''}" data-action="sub-sc">Scadenze</button><button class="segb${S.subView==='esporta'?' on':''}" data-action="sub-ex">Esporta</button></div>
+    ${S.subView==='scadenze'?renderSc():renderEx()}`
+}
+function renderSc(){
+  const att=S.data.clienti.filter(c=>c.attivo!==false)
+  const now=ymNow(),ymP=ymNext(now)
+  const righe=[];[ymPrev(ymPrev(now)),ymPrev(now),now].forEach(ym=>{const pm=S.data.pagamenti[ym]||{};att.forEach(c=>{if(!pm[c.id]?.pagato)righe.push({c,ym,late:ymCmp(ym,now)<0})})})
+  righe.sort((a,b)=>ymCmp(a.ym,b.ym))
+  const late=righe.filter(r=>r.late),curr=righe.filter(r=>!r.late)
+  const totA=att.reduce((s,c)=>s+c.importo,0)
+  const row=r=>`<div class="card" style="display:flex;justify-content:space-between;align-items:center;margin:0 0 8px;padding:11px 14px"><div style="min-width:0;flex:1"><div style="font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(r.c.nome)}</div><div style="margin-top:3px;display:flex;gap:5px">${bdg(ymLabel(r.ym),r.late?'#e74c3c':'#C4973A')}${bdg(r.c.tipo,'#888')}</div></div><div style="font-size:15px;font-weight:500;color:${r.late?'var(--r)':'var(--g)'};flex-shrink:0;margin-left:12px">${fmt(r.c.importo)}</div></div>`
+  return`
+    ${righe.length===0?`<div class="card card-ok"><div style="font-size:13px;font-weight:500;color:var(--gr)">Nessuna scadenza in sospeso</div><div style="font-size:12px;color:var(--t2);margin-top:4px">Tutti i clienti sono in regola negli ultimi 3 mesi.</div></div>`:''}
+    ${late.length>0?`<div style="margin-bottom:20px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><div style="font-size:13px;font-weight:500;color:var(--r)">In ritardo</div>${bdg(fmt(late.reduce((s,r)=>s+r.c.importo,0)),'#e74c3c')}</div>${late.map(row).join('')}</div>`:''}
+    ${curr.length>0?`<div style="margin-bottom:20px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><div style="font-size:13px;font-weight:500;color:var(--g)">${ymLabel(now)} — da incassare</div>${bdg(fmt(curr.reduce((s,r)=>s+r.c.importo,0)),'#C4973A')}</div>${curr.map(row).join('')}</div>`:''}
+    <div class="card" style="border-color:rgba(27,35,64,.2);margin-bottom:10px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><div style="font-size:13px;font-weight:500;color:var(--t2)">Prossimo mese</div>${bdg(ymLabel(ymP),'#1B2340')}</div><div style="display:flex;justify-content:space-between;align-items:center"><div style="font-size:12px;color:var(--t2)">${att.length} clienti attivi</div><div style="font-size:18px;font-weight:500;color:var(--n)">${fmt(totA)}</div></div></div>
+    <div class="card"><div style="font-size:12px;font-weight:500;color:var(--t2);margin-bottom:14px">Proiezione incassi — prossimi 3 mesi</div>
+    ${[now,ymP,ymNext(ymP)].map(ym=>{const pm=S.data.pagamenti[ym]||{};const inc=att.reduce((s,c)=>s+(pm[c.id]?.pagato?(pm[c.id].importo||c.importo):0),0);const pct=totA>0?Math.round(inc/totA*100):0;return`<div style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="font-size:12px;font-weight:500">${ymLabel(ym)}</span><span style="font-size:12px;color:var(--t2)">${fmt(inc)} / ${fmt(totA)}</span></div><div class="prog"><div class="pbar" style="width:${Math.min(pct,100)}%;background:${pct>=100?'var(--gr)':'var(--n)'}"></div></div><div style="font-size:10px;color:var(--t2);margin-top:3px">${pct}% incassato</div></div>`}).join('')}</div>`
+}
+function renderEx(){
+  const att=S.data.clienti.filter(c=>c.attivo!==false)
+  const nM=Object.keys(S.data.pagamenti).length
+  const acts=[['Clienti',`${att.length} clienti attivi`,'#1B2340','ex-c'],['Storico pagamenti',`${nM} mesi registrati`,'#27ae60','ex-p'],['Spese',`${S.data.spese.length} voci totali`,'#e74c3c','ex-s'],['Debiti',`${S.data.debiti.length} debiti registrati`,'#C4973A','ex-d'],['Report completo','Riepilogo + tutti i dati','#9b59b6','ex-a'],['Backup JSON','Tutti i dati, formato ripristinabile','#34495e','ex-j']]
+  return`
+    <div class="card" style="background:var(--ibg);margin-bottom:16px"><div style="display:flex;justify-content:space-around;text-align:center">${[[att.length,'Clienti'],[S.data.spese.length,'Spese'],[S.data.debiti.length,'Debiti']].map(([v,l])=>`<div><div style="font-size:20px;font-weight:500;color:var(--n)">${v}</div><div style="font-size:11px;color:var(--t2);margin-top:1px">${l}</div></div>`).join('')}</div></div>
+    ${acts.map(([l,s,c,a])=>`<button class="card" style="width:100%;text-align:left;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:13px 16px;border-color:${c}22" data-action="${a}"><div><div style="font-size:14px;font-weight:500;color:var(--t1)">${l}</div><div style="font-size:11px;color:var(--t2);margin-top:3px">${s}</div></div><span style="font-size:16px;color:${c};margin-left:12px;flex-shrink:0">↓</span></button>`).join('')}
+    <div style="margin-top:20px;padding-top:20px;border-top:.5px solid var(--bd);text-align:center"><button onclick="resetSetup()" style="border:none;background:none;color:var(--t3);font-size:12px;cursor:pointer;font-family:inherit">Reimposta configurazione sync</button></div>`
+}
+function resetSetup(){localStorage.removeItem('cv_cfg');S.cfg={apiKey:'',binId:''};S.tab=null;S.setupStep=1;render()}
+
+// ─── Da pagare ────────────────────────────────────────────────────────────────
+function renderDP(){
+  const oggi=new Date().toISOString().slice(0,10)
+  const lista=S.data.daPagare||[]
+  const da=lista.filter(p=>!p.pagato)
+  const fatti=lista.filter(p=>p.pagato)
+  const totDa=da.reduce((s,p)=>s+p.importo,0)
+  const scadute=da.filter(p=>p.scadenza&&p.scadenza<=oggi)
+  const inScadenza=da.filter(p=>p.scadenza&&p.scadenza>oggi)
+  const senzaData=da.filter(p=>!p.scadenza)
+  const fmtData=d=>{if(!d)return'';const[y,m,g]=d.split('-');return`${g}/${m}/${y}`}
+  const row=(p,color)=>`
+    <div class="card" style="display:flex;align-items:center;gap:12px;margin:0 0 8px">
+      <button class="chk${p.pagato?' on':''}" data-action="tog-dp" data-id="${p.id}">${p.pagato?'✓':''}</button>
+      <div style="flex:1;cursor:pointer;min-width:0" data-action="ed-dp" data-id="${p.id}">
+        <div style="font-size:14px;font-weight:500;color:var(--t1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;${p.pagato?'text-decoration:line-through;opacity:.5':''}">${esc(p.nome)}</div>
+        <div style="display:flex;gap:5px;margin-top:3px;align-items:center;flex-wrap:wrap">
+          ${p.scadenza?`${bdg(fmtData(p.scadenza),color)}`:``}
+          ${p.cat?`${bdg(p.cat,'#888')}`:``}
+          ${p.note?`<span style="font-size:11px;color:var(--t2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:90px">${esc(p.note)}</span>`:''}
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex-shrink:0">
+        <div style="font-size:15px;font-weight:500;color:${color}">${fmt(p.importo)}</div>
+        ${localStorage.getItem('cv_pdf_'+p.id)?`<button onclick="openPdf('cv_pdf_${p.id}')" style="font-size:10px;font-weight:500;padding:2px 7px;border-radius:4px;background:rgba(52,152,219,.12);color:#3498db;border:none;cursor:pointer;font-family:inherit;white-space:nowrap">📄 Fattura</button>`:``}
+      </div>
+    </div>`
+  return`
+    <div class="phdr"><div><div class="psub">CAIVE</div><div class="ptit">Da pagare</div></div><button class="btnS" style="padding:7px 14px;font-size:13px" data-action="new-dp">+ Nuovo</button></div>
+    ${da.length===0&&lista.length===0?`<div class="empty">Nessuna voce da pagare</div>`:''}
+    ${da.length>0?`<div class="card" style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;margin-bottom:14px;background:${scadute.length>0?'#fffbf3':'var(--card)'};border-color:${scadute.length>0?'rgba(196,151,58,.3)':'var(--bd)'}">
+      <div style="font-size:12px;color:var(--t2)">${da.length} ${da.length===1?'voce':'voci'} da pagare${scadute.length>0?` — <span style="color:var(--r);font-weight:500">${scadute.length} scadute</span>`:''}</div>
+      <div style="font-size:18px;font-weight:500;color:${scadute.length>0?'var(--r)':'var(--n)'}">${fmt(totDa)}</div>
+    </div>`:''}
+    ${scadute.length>0?`<div style="margin-bottom:16px"><div style="font-size:11px;font-weight:500;color:var(--r);letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px">Scadute</div>${scadute.map(p=>row(p,'var(--r)')).join('')}</div>`:''}
+    ${inScadenza.length>0?`<div style="margin-bottom:16px"><div style="font-size:11px;font-weight:500;color:var(--g);letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px">In scadenza</div>${inScadenza.map(p=>row(p,'var(--g)')).join('')}</div>`:''}
+    ${senzaData.length>0?`<div style="margin-bottom:16px"><div style="font-size:11px;font-weight:500;color:var(--t2);letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px">Senza data</div>${senzaData.map(p=>row(p,'var(--t2)')).join('')}</div>`:''}
+    ${fatti.length>0?`<div style="margin-top:16px"><div style="font-size:11px;font-weight:500;color:var(--t2);letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px">Pagati</div>${fatti.slice(0,5).map(p=>row(p,'var(--gr)')).join('')}${fatti.length>5?`<div style="font-size:11px;color:var(--t2);text-align:center;margin-top:6px">+${fatti.length-5} altri</div>`:''}</div>`:''}`
+}
+function renderDPForm(){
+  const item=S.edit==='new'?null:S.edit
+  const fmtInput=d=>d?d.slice(0,10):''
+  const hasPdf=item?!!localStorage.getItem('cv_pdf_'+item.id):false
+  return`
+    <button class="btnBk" data-action="back">← Indietro</button>
+    <div class="phdr"><div><div class="psub">Da pagare</div><div class="ptit">${item?'Modifica voce':'Nuova voce'}</div></div></div>
+    <div class="fld"><label class="flbl">Descrizione</label><input id="f-nome" value="${esc(item?.nome||'')}" placeholder="Es. Fattura Sevendata"></div>
+    <div class="fld"><label class="flbl">Importo (€)</label><input id="f-imp" type="number" value="${item?.importo||''}" placeholder="0"></div>
+    <div class="fld"><label class="flbl">Data scadenza</label><input id="f-data" type="date" value="${fmtInput(item?.scadenza||'')}"></div>
+    <div class="fld"><label class="flbl">Categoria</label><input id="f-cat" value="${esc(item?.cat||'')}" placeholder="Es. Fornitore, Affitto, Tasse…"></div>
+    <div class="fld"><label class="flbl">Note</label><input id="f-note" value="${esc(item?.note||'')}" placeholder="Opzionale"></div>
+    <div class="fld">
+      <label class="flbl">Allega fattura (PDF)</label>
+      <div style="border:.5px solid var(--bd2);border-radius:var(--rads);padding:12px;background:var(--ibg)">
+        ${hasPdf?`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+          <div style="display:flex;align-items:center;gap:8px"><span style="font-size:18px">📄</span><span style="font-size:13px;font-weight:500;color:var(--gr)">Fattura allegata</span></div>
+          <button onclick="removePdf('cv_pdf_${item.id}')" style="border:none;background:none;color:var(--r);font-size:12px;cursor:pointer;font-family:inherit">Rimuovi</button>
+        </div>`:''}
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+          <input type="file" id="f-pdf" accept=".pdf,application/pdf" style="display:none" onchange="previewPdf(this)">
+          <span style="padding:8px 14px;border-radius:var(--rads);border:.5px solid var(--bd2);background:var(--card);font-size:13px;color:var(--t1);cursor:pointer">${hasPdf?'Sostituisci PDF':'Scegli PDF'}</span>
+          <span id="pdf-name" style="font-size:12px;color:var(--t2)"></span>
+        </label>
+      </div>
+    </div>
+    <div class="btn-row">
+      ${item?`<button class="btnS" style="flex:1;color:var(--r);border-color:rgba(231,76,60,.3)" data-action="del-dp" data-id="${item.id}">Elimina</button>`:''}
+      <button class="btnP" style="flex:2" data-action="save-dp" data-id="${item?.id||''}">Salva</button>
+    </div>`
+}
+
+// ─── Download helpers ─────────────────────────────────────────────────────────
+function dlCSV(fn,rows){
+  const csv=rows.map(r=>r.map(c=>`"${String(c??'').replace(/"/g,'""')}"`).join(',')).join('\n')
+  const b=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=fn;a.click();URL.revokeObjectURL(u)
+}
+function doExport(action){
+  const att=S.data.clienti.filter(c=>c.attivo!==false)
+  if(action==='ex-c'){dlCSV('caive_clienti.csv',[['Nome','Tipo','Importo mensile (€)','Note'],...att.map(c=>[c.nome,c.tipo,c.importo,c.note||''])])}
+  else if(action==='ex-p'){
+    const rows=[['Cliente','Mese','Stato','Importo (€)','Data pagamento']]
+    Object.entries(S.data.pagamenti).sort(([a],[b])=>ymCmp(b,a)).forEach(([ym,pm])=>att.forEach(c=>{const p=pm[c.id];rows.push([c.nome,ymLabel(ym),p?.pagato?'Pagato':'Non pagato',p?.importo||c.importo,p?.data?new Date(p.data).toLocaleDateString('it-IT'):''])}))
+    dlCSV('caive_pagamenti.csv',rows)
+  }
+  else if(action==='ex-s'){dlCSV('caive_spese.csv',[['Mese','Descrizione','Categoria','Importo (€)','Ricorrente','Note'],...S.data.spese.sort((a,b)=>ymCmp(b.mese,a.mese)).map(s=>[ymLabel(s.mese),s.nome,s.cat,s.importo,s.ricorrente?'Sì':'No',s.note||''])])}
+  else if(action==='ex-d'){dlCSV('caive_debiti.csv',[['Nome','Totale (€)','Residuo (€)','Pagato (€)','% saldato'],...S.data.debiti.map(d=>[d.nome,d.importo_totale,d.importo_residuo,d.importo_totale-d.importo_residuo,Math.round((1-d.importo_residuo/d.importo_totale)*100)+'%'])])}
+  else if(action==='ex-a'){
+    const totE=att.reduce((s,c)=>s+c.importo,0);const totS=S.data.spese.filter(x=>x.mese===ymNow()).reduce((s,e)=>s+e.importo,0);const totD=S.data.debiti.reduce((s,d)=>s+d.importo_residuo,0)
+    dlCSV('caive_report.csv',[[`CAIVE — Report ${new Date().toLocaleDateString('it-IT')}`,'',''],['','',''],['RIEPILOGO','',''],['Clienti attivi',att.length,''],['Entrate mensili attese',totE,''],['Spese mese corrente',totS,''],['Saldo netto',totE-totS,''],['Debiti residui',totD,''],['','',''],['CLIENTI','',''],['Nome','Tipo','Importo'],...att.map(c=>[c.nome,c.tipo,c.importo]),['','',''],['SPESE MESE CORRENTE','',''],['Descrizione','Categoria','Importo'],...S.data.spese.filter(x=>x.mese===ymNow()).map(s=>[s.nome,s.cat,s.importo]),['','',''],['DEBITI','',''],['Nome','Totale','Residuo'],...S.data.debiti.map(d=>[d.nome,d.importo_totale,d.importo_residuo])])
+  }
+  else if(action==='ex-j'){const b=new Blob([JSON.stringify(S.data,null,2)],{type:'application/json'});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download='caive_backup.json';a.click();URL.revokeObjectURL(u)}
+}
+
+// ─── Event handler ─────────────────────────────────────────────────────────────
+document.getElementById('app').addEventListener('click',e=>{
+  const tabEl=e.target.closest('.tab[data-tab]')
+  if(tabEl){S.tab=tabEl.dataset.tab;S.edit=null;S.pagView=null;S.showStor=false;render();return}
+  const el=e.target.closest('[data-action]');if(!el)return
+  const a=el.dataset.action,id=el.dataset.id
+  if(a==='prev-m'){S.mese=ymPrev(S.mese);render()}
+  else if(a==='next-m'){S.mese=ymNext(S.mese);render()}
+  else if(a==='back'){S.edit=null;S.showStor=false;render()}
+  else if(a==='back-pag'){S.pagView=null;render()}
+  else if(a==='tog-stor'){S.showStor=!S.showStor;render()}
+  else if(a==='sub-sc'){S.subView='scadenze';render()}
+  else if(a==='sub-ex'){S.subView='esporta';render()}
+  // Clienti
+  else if(a==='new-cliente'){S.edit='new';render()}
+  else if(a==='ed-cliente'){const c=S.data.clienti.find(x=>x.id===id);if(c){S.edit=c;S.showStor=false;render()}}
+  else if(a==='tog-paid-anno'){
+    // Annual: toggle payment in current month (marks the year as paid)
+    const nd={...S.data};const pm=nd.pagamenti[S.mese]||{};const c=nd.clienti.find(x=>x.id===id);if(!c)return
+    const cur=pm[id];nd.pagamenti={...nd.pagamenti,[S.mese]:{...pm,[id]:cur?.pagato?{pagato:false}:{pagato:true,importo:c.importo,data:new Date().toISOString()}}}
+    saveData(nd)
+  }
+  else if(a==='tog-paid'){
+    const nd={...S.data};const pm=nd.pagamenti[S.mese]||{};const c=nd.clienti.find(x=>x.id===id);if(!c)return
+    const cur=pm[id];nd.pagamenti={...nd.pagamenti,[S.mese]:{...pm,[id]:cur?.pagato?{pagato:false}:{pagato:true,importo:c.importo,data:new Date().toISOString()}}}
+    saveData(nd)
+  }
+  else if(a==='save-cliente'){
+    const nome=document.getElementById('f-nome')?.value?.trim();const tipo=document.getElementById('f-tipo')?.value;const importo=Number(document.getElementById('f-imp')?.value);const note=document.getElementById('f-note')?.value||''
+    if(!nome||!importo){alert('Compila nome e importo');return}
+    const nd={...S.data}
+    if(!id)nd.clienti=[...nd.clienti,{id:uid(),nome,tipo,importo,note,attivo:true,createdAt:new Date().toISOString()}]
+    else nd.clienti=nd.clienti.map(c=>c.id===id?{...c,nome,tipo,importo,note}:c)
+    S.edit=null;saveData(nd)
+  }
+  else if(a==='del-cliente'){S.edit=null;saveData({...S.data,clienti:S.data.clienti.map(c=>c.id===id?{...c,attivo:false}:c)})}
+  // Spese
+  else if(a==='new-spesa'){S.edit='new';render()}
+  else if(a==='ed-spesa'){const s=S.data.spese.find(x=>x.id===id);if(s){S.edit=s;render()}}
+  else if(a==='save-spesa'){
+    const nome=document.getElementById('f-nome')?.value?.trim();const cat=document.getElementById('f-cat')?.value;const importo=Number(document.getElementById('f-imp')?.value);const note=document.getElementById('f-note')?.value||'';const ricorrente=document.getElementById('f-ric')?.checked||false
+    if(!nome||!importo){alert('Compila descrizione e importo');return}
+    const nd={...S.data}
+    if(!id)nd.spese=[...nd.spese,{id:uid(),mese:S.mese,nome,cat,importo,ricorrente,note}]
+    else nd.spese=nd.spese.map(s=>s.id===id?{...s,nome,cat,importo,ricorrente,note}:s)
+    S.edit=null;saveData(nd)
+  }
+  else if(a==='del-spesa'){S.edit=null;saveData({...S.data,spese:S.data.spese.filter(s=>s.id!==id)})}
+  // Debiti
+  else if(a==='new-debito'){S.edit='new';render()}
+  else if(a==='ed-debito'){const d=S.data.debiti.find(x=>x.id===id);if(d){S.edit=d;render()}}
+  else if(a==='save-debito'){
+    const nome=document.getElementById('f-nome')?.value?.trim();const tot=Number(document.getElementById('f-imp')?.value);const rv=document.getElementById('f-res')?.value;const res=!rv?tot:Number(rv);const note=document.getElementById('f-note')?.value||''
+    if(!nome||!tot){alert('Compila descrizione e importo');return}
+    const itemId=id||uid()
+    const pdfInput=document.getElementById('f-pdf-d')
+    if(pdfInput?.files?.[0]){
+      const reader=new FileReader()
+      reader.onload=ev=>{try{localStorage.setItem('cv_pdf_d_'+itemId,ev.target.result)}catch(e){alert('PDF troppo grande per essere salvato su questo dispositivo.')}}
+      reader.readAsDataURL(pdfInput.files[0])
+    }
+    const nd={...S.data}
+    if(!id)nd.debiti=[...nd.debiti,{id:itemId,nome,importo_totale:tot,importo_residuo:res,note,createdAt:new Date().toISOString()}]
+    else nd.debiti=nd.debiti.map(d=>d.id===id?{...d,nome,importo_totale:tot,importo_residuo:res,note}:d)
+    S.edit=null;saveData(nd)
+  }
+  else if(a==='del-debito'){S.edit=null;saveData({...S.data,debiti:S.data.debiti.filter(d=>d.id!==id)})}
+  else if(a==='pag-debito'){const d=S.data.debiti.find(x=>x.id===id);if(d){S.pagView=d;render()}}
+  else if(a==='conf-pag'){
+    const imp=Number(document.getElementById('f-pag')?.value);if(!imp||imp<=0){alert('Inserisci importo valido');return}
+    const d=S.data.debiti.find(x=>x.id===id);if(!d)return
+    S.pagView=null;saveData({...S.data,debiti:S.data.debiti.map(x=>x.id===id?{...x,importo_residuo:Math.max(0,d.importo_residuo-imp)}:x)})
+  }
+  // Da pagare
+  else if(a==='new-dp'){S.edit='new';render()}
+  else if(a==='ed-dp'){const p=(S.data.daPagare||[]).find(x=>x.id===id);if(p){S.edit=p;render()}}
+  else if(a==='tog-dp'){
+    const nd={...S.data,daPagare:(S.data.daPagare||[]).map(p=>p.id===id?{...p,pagato:!p.pagato,pagatoIl:!p.pagato?new Date().toISOString():null}:p)}
+    saveData(nd)
+  }
+  else if(a==='save-dp'){
+    const nome=document.getElementById('f-nome')?.value?.trim()
+    const importo=Number(document.getElementById('f-imp')?.value)
+    const scadenza=document.getElementById('f-data')?.value||null
+    const cat=document.getElementById('f-cat')?.value?.trim()||''
+    const note=document.getElementById('f-note')?.value||''
+    if(!nome){alert('Inserisci una descrizione');return}
+    const itemId=id||uid()
+    const pdfInput=document.getElementById('f-pdf')
+    if(pdfInput?.files?.[0]){
+      const reader=new FileReader()
+      reader.onload=ev=>{try{localStorage.setItem('cv_pdf_'+itemId,ev.target.result)}catch(e){alert('PDF troppo grande per essere salvato su questo dispositivo.')}}
+      reader.readAsDataURL(pdfInput.files[0])
+    }
+    const nd={...S.data}
+    if(!id) nd.daPagare=[...(nd.daPagare||[]),{id:itemId,nome,importo,scadenza,cat,note,pagato:false,createdAt:new Date().toISOString()}]
+    else nd.daPagare=(nd.daPagare||[]).map(p=>p.id===id?{...p,nome,importo,scadenza,cat,note}:p)
+    S.edit=null;saveData(nd)
+  }
+  else if(a==='del-dp'){
+    if(!confirm('Eliminare?'))return
+    localStorage.removeItem('cv_pdf_'+id)
+    S.edit=null;saveData({...S.data,daPagare:(S.data.daPagare||[]).filter(p=>p.id!==id)})
+  }
+  // Export
+  else if(a.startsWith('ex-'))doExport(a)
+})
+
+// ─── PDF helpers ──────────────────────────────────────────────────────────────
+function previewPdf(input){
+  const el=document.getElementById('pdf-name')
+  if(el&&input.files?.[0])el.textContent=input.files[0].name
+}
+function openPdf(key){
+  const data=localStorage.getItem(key)
+  if(!data){alert('PDF non disponibile su questo dispositivo.');return}
+  try{
+    const parts=data.split(',')
+    const mime=parts[0].split(':')[1].split(';')[0]
+    const bytes=atob(parts[1])
+    const buf=new ArrayBuffer(bytes.length)
+    const arr=new Uint8Array(buf)
+    for(let i=0;i<bytes.length;i++)arr[i]=bytes.charCodeAt(i)
+    const blob=new Blob([buf],{type:mime})
+    const url=URL.createObjectURL(blob)
+    window.open(url,'_blank')
+    setTimeout(()=>URL.revokeObjectURL(url),30000)
+  }catch(e){
+    // Fallback: download
+    const a=document.createElement('a');a.href=data;a.download='fattura.pdf';document.body.appendChild(a);a.click();document.body.removeChild(a)
+  }
+  const old=document.getElementById('pdf-overlay');if(old)old.remove()
+}
+function removePdf(key){
+  localStorage.removeItem(key);render()
+}
+
+// Auto-sync ogni 60s
+setInterval(()=>{if(S.cfg.apiKey&&S.cfg.binId&&document.visibilityState==='visible')pullData()},60000)
+
+// ─── Init ─────────────────────────────────────────────────────────────────────
+;(async()=>{
+  const cfg=lsCfg()
+  if(cfg.apiKey&&cfg.binId){
+    S.cfg=cfg;const local=lsData();if(local)S.data=local;S.tab='dash';render()
+    await pullData()
+  }else{render()}
+})()
+</script>
+</body>
+</html>
